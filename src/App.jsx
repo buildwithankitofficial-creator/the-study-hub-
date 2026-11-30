@@ -166,10 +166,7 @@ const handleAddMaterial = async () => {
     alert("Could not update material.");
   }
 };
-  const handleEditMaterial = async () => {
-    const handleDeleteMaterial = async (item) => {
-  alert("Delete function is running!");
-
+  const handleDeleteMaterial = async (item) => {
   const confirmDelete = window.confirm(
     `Are you sure you want to delete "${item.title}"?`
   );
@@ -191,6 +188,8 @@ const handleAddMaterial = async () => {
     alert("Could not delete material.");
   }
 };
+
+const handleEditMaterial = async () => {
   if (!editTitle.trim() || !editingMaterial) {
     alert("Please enter a title.");
     return;
