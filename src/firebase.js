@@ -3,12 +3,12 @@ import { getAuth } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
 
 const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
+  apiKey: "AIzaSyBws9tiQcLUcjz7KuYM1DJkodtehGeIGYI",
   authDomain: "the-study-hub-abe7a.firebaseapp.com",
   projectId: "the-study-hub-abe7a",
   storageBucket: "the-study-hub-abe7a.firebasestorage.app",
-  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  messagingSenderId: "62434760902",
+  appId: "1:62434760902:web:f617412a94f48d470d5fc7"
 };
 
 const app = initializeApp(firebaseConfig);
