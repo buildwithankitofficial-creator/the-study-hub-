@@ -52,6 +52,8 @@ const [materialSubject, setMaterialSubject] = useState("Physics");
 const [materialClass, setMaterialClass] = useState("11");
 const [materialChapter, setMaterialChapter] = useState("");
   const [materials, setMaterials] = useState([]);
+  const [editingMaterial, setEditingMaterial] = useState(null);
+const [editTitle, setEditTitle] = useState("");
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, setUser);
@@ -159,6 +161,37 @@ const handleAddMaterial = async () => {
         ? "Material unpublished!"
         : "Material published successfully!"
     );
+  } catch (error) {
+    console.error(error);
+    alert("Could not update material.");
+  }
+};
+  const handleEditMaterial = async () => {
+  if (!editTitle.trim() || !editingMaterial) {
+    alert("Please enter a title.");
+    return;
+  }
+
+  try {
+    await updateDoc(
+      doc(db, "study_materials", editingMaterial.id),
+      {
+        title: editTitle.trim()
+      }
+    );
+
+    setMaterials((previous) =>
+      previous.map((item) =>
+        item.id === editingMaterial.id
+          ? { ...item, title: editTitle.trim() }
+          : item
+      )
+    );
+
+    setEditingMaterial(null);
+    setEditTitle("");
+
+    alert("Material updated successfully!");
   } catch (error) {
     console.error(error);
     alert("Could not update material.");
@@ -492,7 +525,32 @@ const handleAddMaterial = async () => {
     <div className="section-head">
   <h2>Saved Materials ({materials.length})</h2>
 </div>
+{editingMaterial && (
+  <div className="panel">
+    <h3>Edit Material ✏️</h3>
 
+    <input
+      className="search"
+      value={editTitle}
+      onChange={(e) => setEditTitle(e.target.value)}
+      placeholder="Material title"
+    />
+
+    <button className="action" onClick={handleEditMaterial}>
+      Save Changes
+    </button>
+
+    <button
+      className="action"
+      onClick={() => {
+        setEditingMaterial(null);
+        setEditTitle("");
+      }}
+    >
+      Cancel
+    </button>
+  </div>
+)}
 <div className="chapter-list">
   {materials.length === 0 ? (
     <p className="muted">No materials found.</p>
@@ -511,6 +569,15 @@ const handleAddMaterial = async () => {
   className="action"
   onClick={() => handleTogglePublish(item)}
 >
+            <button
+  className="action"
+  onClick={() => {
+    setEditingMaterial(item);
+    setEditTitle(item.title);
+  }}
+>
+  ✏️ Edit
+</button>
   {item.isPublished ? "Unpublish" : "Publish"}
 </button>
         </div>
