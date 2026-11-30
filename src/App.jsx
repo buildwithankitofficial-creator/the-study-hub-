@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import { auth } from "./firebase";
 import Auth from "./Auth";
@@ -19,21 +19,13 @@ const chapters = {
 };
 
 const subjects = [
-  { name: "Physics", icon: "⚡", color: "purple" },
-  { name: "Chemistry", icon: "🧪", color: "blue" },
-  { name: "Mathematics", icon: "📐", color: "gold" }
+  { name: "Physics", icon: "⚡" },
+  { name: "Chemistry", icon: "🧪" },
+  { name: "Mathematics", icon: "📐" }
 ];
 
 function App() {
   const [user, setUser] = useState(undefined);
-
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      setUser(currentUser);
-    });
-    return unsubscribe;
-  }, []);
-
   const [active, setActive] = useState("home");
   const [selectedClass, setSelectedClass] = useState(11);
   const [subject, setSubject] = useState("Physics");
@@ -45,10 +37,16 @@ function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [logoutLoading, setLogoutLoading] = useState(false);
 
-  const allChapters = chapters[subject][selectedClass];
-  const filtered = allChapters.filter(item =>
-    item.toLowerCase().includes(search.toLowerCase())
-  );
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, setUser);
+    return unsubscribe;
+  }, []);
+
+  const goTo = (page) => {
+    setActive(page);
+    setChapter("");
+    setMenuOpen(false);
+  };
 
   const toggleComplete = (name) => {
     setCompleted(old =>
@@ -64,12 +62,6 @@ function App() {
         ? old.filter(item => item !== name)
         : [...old, name]
     );
-  };
-
-  const goTo = (page) => {
-    setActive(page);
-    setChapter("");
-    setMenuOpen(false);
   };
 
   const handleLogout = async () => {
@@ -88,6 +80,10 @@ function App() {
   );
 
   const progress = Math.round((completed.length / totalChapters) * 100);
+  const allChapters = chapters[subject][selectedClass];
+  const filtered = allChapters.filter(item =>
+    item.toLowerCase().includes(search.toLowerCase())
+  );
 
   if (user === undefined) {
     return (
@@ -104,36 +100,33 @@ function App() {
     );
   }
 
-  if (!user) {
-    return <Auth />;
-  }
+  if (!user) return <Auth />;
 
   return (
     <div className="app">
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap');
-
         * { box-sizing: border-box; }
         body { margin: 0; background: #080817; color: #f5f3ff; font-family: 'DM Sans', sans-serif; }
-        button, input { font: inherit; }
+        button,input { font: inherit; }
         button { cursor: pointer; }
         .app { min-height: 100vh; padding-bottom: 90px; background: radial-gradient(ellipse at 50% 0%, #251447 0%, #0b0a1c 45%, #080817 100%); }
         .topbar { height: 72px; display: flex; align-items: center; justify-content: space-between; padding: 0 6%; border-bottom: 1px solid #ffffff12; background: #0b0a1cdd; position: sticky; top: 0; z-index: 5; backdrop-filter: blur(16px); }
-        .brand { font: 800 21px Outfit; color: #f2c96d; letter-spacing: .5px; }
+        .brand { font: 800 21px Outfit; color: #f2c96d; }
         .brand small { display: block; color: #a7a2b9; font: 10px 'DM Sans'; letter-spacing: 2px; margin-top: 2px; }
-        .top-actions { display: flex; gap: 10px; align-items: center; }
+        .top-actions { display: flex; gap: 10px; }
         .icon-btn { background: #ffffff0c; border: 1px solid #ffffff18; color: white; padding: 10px 13px; border-radius: 12px; }
         .container { width: min(1120px, 92%); margin: auto; padding-top: 28px; }
-        .welcome { padding: 28px; border-radius: 24px; background: linear-gradient(120deg, #32185d, #17152f 65%, #292044); border: 1px solid #a77bff40; position: relative; overflow: hidden; }
+        .welcome { padding: 28px; border-radius: 24px; background: linear-gradient(120deg,#32185d,#17152f 65%,#292044); border: 1px solid #a77bff40; position: relative; overflow: hidden; }
         .welcome:after { content: "♛"; position: absolute; right: 35px; top: 5px; font-size: 115px; color: #ffffff0b; }
         .eyebrow { color: #e5bd69; font-size: 11px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; }
-        h1,h2,h3 { font-family: Outfit, sans-serif; }
-        .welcome h1 { font-size: clamp(26px, 5vw, 38px); margin: 12px 0 8px; }
+        h1,h2,h3 { font-family: Outfit,sans-serif; }
+        .welcome h1 { font-size: clamp(26px,5vw,38px); margin: 12px 0 8px; }
         .muted { color: #aaa6bd; line-height: 1.6; }
         .gold { color: #f2c96d; }
         .section-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 28px 0 15px; }
         .section-head h2 { margin: 0; font-size: 21px; }
-        .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+        .grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 15px; }
         .card,.panel { background: #151428; border: 1px solid #ffffff12; border-radius: 18px; padding: 20px; }
         .subject-card { text-align: left; color: white; width: 100%; transition: .2s; }
         .subject-card:hover,.chapter-row:hover,.test-row:hover { border-color: #a77bff88; transform: translateY(-2px); }
@@ -143,8 +136,6 @@ function App() {
         .stat-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-top: 16px; }
         .stat { background: #ffffff0a; border: 1px solid #ffffff12; border-radius: 14px; padding: 15px; }
         .stat strong { display: block; font: 700 25px Outfit; color: #f2c96d; margin-bottom: 5px; }
-        .progress-track { height: 7px; background: #ffffff15; border-radius: 20px; overflow: hidden; margin-top: 12px; }
-        .progress-fill { height: 100%; background: linear-gradient(90deg,#8b5cf6,#f2c96d); border-radius: 20px; }
         .nav-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 20px 0; }
         .pill { background: #ffffff0a; color: #bdb8cf; border: 1px solid #ffffff16; border-radius: 30px; padding: 10px 17px; }
         .pill.active { background: #7041ba; color: white; border-color: #a77bff; }
@@ -156,9 +147,9 @@ function App() {
         .action { border: 0; border-radius: 12px; padding: 12px 17px; background: linear-gradient(110deg,#8050d4,#55339d); color: white; font-weight: 700; }
         .action.secondary { background: #ffffff0d; border: 1px solid #ffffff20; }
         .chapter-detail { margin-top: 16px; }
-        .detail-tabs { display: flex; gap: 9px; margin: 17px 0; }
+        .detail-tabs { display: flex; gap: 9px; margin: 17px 0; flex-wrap: wrap; }
         .placeholder { border: 1px dashed #ffffff30; border-radius: 15px; padding: 24px; color: #aaa6bd; line-height: 1.7; }
-        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; display: flex; justify-content: center; gap: 0; background: #100f22f5; border-top: 1px solid #ffffff18; z-index: 10; backdrop-filter: blur(18px); }
+        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; display: flex; justify-content: center; background: #100f22f5; border-top: 1px solid #ffffff18; z-index: 10; backdrop-filter: blur(18px); }
         .nav-item { flex: 1; max-width: 180px; border: 0; background: transparent; color: #89849e; padding: 12px 4px 10px; font-size: 11px; }
         .nav-item span { display: block; font-size: 20px; margin-bottom: 4px; }
         .nav-item.active { color: #f2c96d; }
@@ -194,7 +185,7 @@ function App() {
       {menuOpen && (
         <div className="container">
           <div className="panel nav-tabs">
-            {["home", "study", "practice", "tests", "profile"].map(page => (
+            {["home","study","practice","tests","profile"].map(page => (
               <button className="pill" key={page} onClick={() => goTo(page)}>
                 {page.toUpperCase()}
               </button>
@@ -268,11 +259,12 @@ function App() {
 
                 <div className="section-head"><h2>{subject} · Class {selectedClass}</h2></div>
                 <input className="search" value={search} onChange={e => setSearch(e.target.value)} placeholder="Search chapters..." />
+
                 <div className="chapter-list">
                   {filtered.map((name,index) => (
                     <button className="chapter-row" key={name} onClick={() => setChapter(name)}>
                       <div>
-                        <strong>{index+1}. {name}</strong>
+                        <strong>{index + 1}. {name}</strong>
                         <small>{completed.includes(name) ? "✓ Completed" : "Open chapter resources"}</small>
                       </div>
                       <span className="gold">→</span>
@@ -358,12 +350,7 @@ function App() {
                 <div className="stat"><strong>{progress}%</strong><span className="small">Progress</span></div>
               </div>
 
-              <button
-                className="action secondary"
-                style={{ marginTop: 22 }}
-                onClick={handleLogout}
-                disabled={logoutLoading}
-              >
+              <button className="action secondary" style={{marginTop:22}} onClick={handleLogout} disabled={logoutLoading}>
                 {logoutLoading ? "Logging out..." : "Logout"}
               </button>
             </div>
@@ -379,4 +366,26 @@ function App() {
           </>
         )}
 
-        <p className="small" style={{
+        <p className="small" style={{textAlign:"center",marginTop:35}}>
+          ♛ THE STUDY HUB · Prepare Smart. Practice Hard. Achieve Excellence.
+        </p>
+      </main>
+
+      <nav className="bottom-nav">
+        {[
+          ["home","🏠","Home"],
+          ["study","📚","Study"],
+          ["practice","🎯","Practice"],
+          ["tests","📝","Tests"],
+          ["profile","👤","Profile"]
+        ].map(([page,icon,label]) => (
+          <button key={page} className={`nav-item ${active === page ? "active" : ""}`} onClick={() => goTo(page)}>
+            <span>{icon}</span>{label}
+          </button>
+        ))}
+      </nav>
+    </div>
+  );
+}
+
+export default App;
