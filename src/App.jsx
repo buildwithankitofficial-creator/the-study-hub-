@@ -167,6 +167,28 @@ const handleAddMaterial = async () => {
   }
 };
   const handleEditMaterial = async () => {
+    const handleDeleteMaterial = async (item) => {
+  const confirmDelete = window.confirm(
+    `Are you sure you want to delete "${item.title}"?`
+  );
+
+  if (!confirmDelete) return;
+
+  try {
+    await deleteDoc(
+      doc(db, "study_materials", item.id)
+    );
+
+    setMaterials((previous) =>
+      previous.filter((material) => material.id !== item.id)
+    );
+
+    alert("Material deleted successfully!");
+  } catch (error) {
+    console.error(error);
+    alert("Could not delete material.");
+  }
+};
   if (!editTitle.trim() || !editingMaterial) {
     alert("Please enter a title.");
     return;
@@ -578,6 +600,12 @@ const handleAddMaterial = async () => {
 >
   ✏️ Edit
 </button>
+          <button
+  className="action"
+  onClick={() => handleDeleteMaterial(item)}
+>
+  🗑️ Delete
+</button>  
   {item.isPublished ? "Unpublish" : "Publish"}
 </button>
         </div>
