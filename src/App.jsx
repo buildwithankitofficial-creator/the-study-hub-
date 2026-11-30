@@ -591,7 +591,7 @@ const handleAddMaterial = async () => {
   className="action"
   onClick={() => handleTogglePublish(item)}
 >
-            <button
+<button
   className="action"
   onClick={() => {
     setEditingMaterial(item);
@@ -600,12 +600,18 @@ const handleAddMaterial = async () => {
 >
   ✏️ Edit
 </button>
-          <button
+
+<button
   className="action"
   onClick={() => handleDeleteMaterial(item)}
 >
   🗑️ Delete
-</button>  
+</button>
+
+<button
+  className="action"
+  onClick={() => handleTogglePublish(item)}
+>
   {item.isPublished ? "Unpublish" : "Publish"}
 </button>
         </div>
