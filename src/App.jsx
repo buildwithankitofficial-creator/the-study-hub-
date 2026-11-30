@@ -346,6 +346,7 @@ const handleAddMaterial = async () => {
         )}
 
         {active === "study" && (
+       <>
       <div className="panel">
   <div className="eyebrow">PUBLISHED RESOURCES</div>
   <h2>Study Materials</h2>
@@ -367,7 +368,6 @@ const handleAddMaterial = async () => {
       ))
   )}
 </div>
-          <>
             <div className="eyebrow">LEARN · REVISE · MASTER</div>
             <h1>Study Hub</h1>
             <p className="muted">Choose your class, subject and chapter.</p>
