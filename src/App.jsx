@@ -49,17 +49,17 @@ function App() {
   };
 
   const toggleComplete = (name) => {
-    setCompleted(old =>
+    setCompleted((old) =>
       old.includes(name)
-        ? old.filter(item => item !== name)
+        ? old.filter((item) => item !== name)
         : [...old, name]
     );
   };
 
   const toggleBookmark = (name) => {
-    setBookmarks(old =>
+    setBookmarks((old) =>
       old.includes(name)
-        ? old.filter(item => item !== name)
+        ? old.filter((item) => item !== name)
         : [...old, name]
     );
   };
@@ -79,9 +79,13 @@ function App() {
     0
   );
 
-  const progress = Math.round((completed.length / totalChapters) * 100);
+  const progress = Math.round(
+    (completed.length / totalChapters) * 100
+  );
+
   const allChapters = chapters[subject][selectedClass];
-  const filtered = allChapters.filter(item =>
+
+  const filtered = allChapters.filter((item) =>
     item.toLowerCase().includes(search.toLowerCase())
   );
 
@@ -185,7 +189,7 @@ function App() {
       {menuOpen && (
         <div className="container">
           <div className="panel nav-tabs">
-            {["home","study","practice","tests","profile"].map(page => (
+            {["home","study","practice","tests","profile"].map((page) => (
               <button className="pill" key={page} onClick={() => goTo(page)}>
                 {page.toUpperCase()}
               </button>
@@ -212,7 +216,7 @@ function App() {
 
             <div className="section-head"><h2>Study Subjects</h2></div>
             <div className="grid">
-              {subjects.map(item => (
+              {subjects.map((item) => (
                 <button className="card subject-card" key={item.name} onClick={() => { setSubject(item.name); goTo("study"); }}>
                   <div className="subject-icon">{item.icon}</div>
                   <h3>{item.name}</h3>
@@ -240,7 +244,7 @@ function App() {
             {!chapter ? (
               <>
                 <div className="nav-tabs">
-                  {[11,12].map(value => (
+                  {[11,12].map((value) => (
                     <button key={value} className={`pill ${selectedClass === value ? "active" : ""}`} onClick={() => { setSelectedClass(value); setSearch(""); }}>
                       Class {value}
                     </button>
@@ -248,7 +252,7 @@ function App() {
                 </div>
 
                 <div className="grid">
-                  {subjects.map(item => (
+                  {subjects.map((item) => (
                     <button key={item.name} className={`card subject-card ${subject === item.name ? "active" : ""}`} onClick={() => setSubject(item.name)}>
                       <div className="subject-icon">{item.icon}</div>
                       <h3>{item.name}</h3>
@@ -258,7 +262,7 @@ function App() {
                 </div>
 
                 <div className="section-head"><h2>{subject} · Class {selectedClass}</h2></div>
-                <input className="search" value={search} onChange={e => setSearch(e.target.value)} placeholder="Search chapters..." />
+                <input className="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search chapters..." />
 
                 <div className="chapter-list">
                   {filtered.map((name,index) => (
@@ -279,7 +283,7 @@ function App() {
                 <div className="eyebrow">{subject} · CLASS {selectedClass}</div>
                 <h2>{chapter}</h2>
                 <div className="detail-tabs">
-                  {["Notes","Formulas","Practice"].map(value => (
+                  {["Notes","Formulas","Practice"].map((value) => (
                     <button className={`pill ${tab === value ? "active" : ""}`} key={value} onClick={() => setTab(value)}>{value}</button>
                   ))}
                 </div>
@@ -301,86 +305,210 @@ function App() {
             )}
           </>
         )}
-
         {active === "practice" && (
-          <>
-            <div className="eyebrow">BUILD YOUR ACCURACY</div>
-            <h1>Practice Arena</h1>
-            <p className="muted">Sharpen your concepts with focused practice.</p>
-            <div className="chapter-list">
-              {["JEE Main Previous Year Questions","JEE Advanced Previous Year Questions","Daily Practice Problems","Chapter-wise Practice","Important Questions"].map(name => (
-                <div className="test-row" key={name}>
-                  <div><h3>{name}</h3><p>Question bank is being prepared.</p></div>
-                  <span className="gold">Soon</span>
+          <section className="page">
+            <div className="page-heading">
+              <span className="eyebrow">PRACTICE ARENA</span>
+              <h1>Practice & Improve</h1>
+              <p>Sharpen your concepts with regular practice.</p>
+            </div>
+
+            <div className="stats-grid">
+              <div className="stat-card">
+                <span>Questions Practiced</span>
+                <h2>{completed.length}</h2>
+              </div>
+              <div className="stat-card">
+                <span>Bookmarked</span>
+                <h2>{bookmarks.length}</h2>
+              </div>
+            </div>
+
+            <div className="section-title">
+              <h2>Choose Subject</h2>
+            </div>
+
+            <div className="subject-grid">
+              {subjects.map((item) => (
+                <button
+                  key={item}
+                  className={`subject-card ${subject === item ? "selected" : ""}`}
+                  onClick={() => {
+                    setSubject(item);
+                    setChapter("");
+                  }}
+                >
+                  <span>{item === "Physics" ? "⚡" : item === "Chemistry" ? "🧪" : "📐"}</span>
+                  <strong>{item}</strong>
+                  <small>Practice questions</small>
+                </button>
+              ))}
+            </div>
+
+            <div className="section-title">
+              <h2>Practice Chapters</h2>
+            </div>
+
+            <div className="content-list">
+              {(chapters[subject] || []).map((item) => (
+                <div className="content-card" key={item}>
+                  <div>
+                    <strong>{item}</strong>
+                    <p className="small">{subject} · JEE Practice</p>
+                  </div>
+                  <button
+                    className="secondary-btn"
+                    onClick={() => {
+                      setChapter(item);
+                      setTab("practice");
+                    }}
+                  >
+                    Select
+                  </button>
                 </div>
               ))}
             </div>
-          </>
+
+            {chapter && (
+              <div className="info-card">
+                <span className="eyebrow">SELECTED CHAPTER</span>
+                <h3>{chapter}</h3>
+                <p>Practice questions for this chapter will be available here.</p>
+                <p className="small">Sample interface — question bank integration is pending.</p>
+              </div>
+            )}
+          </section>
         )}
 
         {active === "tests" && (
-          <>
-            <div className="eyebrow">TEST YOUR PREPARATION</div>
-            <h1>Mock Tests</h1>
-            <p className="muted">Practice in an exam-style environment.</p>
-            <div className="chapter-list">
-              {["JEE Main Full Mock Test","JEE Advanced Mock Test","Chapter-wise Test","Subject-wise Test"].map(name => (
-                <div className="test-row" key={name}>
-                  <div><h3>{name}</h3><p>Test series · Coming soon</p></div>
-                  <span className="gold">Soon</span>
-                </div>
-              ))}
+          <section className="page">
+            <div className="page-heading">
+              <span className="eyebrow">MOCK TEST CENTER</span>
+              <h1>Test Yourself</h1>
+              <p>Prepare for the real exam with a smart test routine.</p>
             </div>
-          </>
-        )}
 
-        {active === "profile" && (
-          <>
-            <div className="eyebrow">YOUR ACCOUNT</div>
-            <h1>My Profile</h1>
-            <div className="panel">
-              <div className="profile-avatar">👤</div>
-              <h2>{user.displayName || "Student"}</h2>
-              <p className="muted">{user.email}</p>
-              <p className="small">Your learning journey at THE STUDY HUB.</p>
-
-              <div className="stat-grid">
-                <div className="stat"><strong>{completed.length}</strong><span className="small">Completed</span></div>
-                <div className="stat"><strong>{bookmarks.length}</strong><span className="small">Saved</span></div>
-                <div className="stat"><strong>{progress}%</strong><span className="small">Progress</span></div>
+            <div className="hero-card">
+              <span className="eyebrow">JEE MAIN</span>
+              <h2>Full Length Mock Test</h2>
+              <p>Practice a complete exam-style test.</p>
+              <div className="test-details">
+                <span>Duration: 3 Hours</span>
+                <span>Questions: 75</span>
+                <span>Maximum Marks: 300</span>
               </div>
-
-              <button className="action secondary" style={{marginTop:22}} onClick={handleLogout} disabled={logoutLoading}>
-                {logoutLoading ? "Logging out..." : "Logout"}
+              <button
+                className="primary-btn"
+                onClick={() => alert("Mock tests will be available after test engine integration.")}
+              >
+                Start Mock Test
               </button>
             </div>
 
-            <div className="section-head"><h2>Bookmarked Chapters</h2></div>
-            <div className="chapter-list">
-              {bookmarks.length === 0 ? (
-                <div className="placeholder">Your bookmarked chapters will appear here.</div>
-              ) : bookmarks.map(name => (
-                <div className="chapter-row" key={name}><strong>☆ {name}</strong></div>
-              ))}
+            <div className="test-card">
+              <span className="eyebrow">JEE ADVANCED</span>
+              <h2>Advanced Practice Test</h2>
+              <p>Challenge yourself with advanced-level questions.</p>
+              <p className="small">Sample test card — actual questions are not added yet.</p>
+              <button
+                className="secondary-btn"
+                onClick={() => alert("JEE Advanced test engine is coming soon.")}
+              >
+                Explore Test
+              </button>
             </div>
-          </>
+
+            <div className="section-title">
+              <h2>Test History</h2>
+            </div>
+            <div className="empty-state">
+              <span>📊</span>
+              <h3>No tests attempted yet</h3>
+              <p>Your test results and performance analysis will appear here.</p>
+            </div>
+          </section>
         )}
 
-        <p className="small" style={{textAlign:"center",marginTop:35}}>
+        {active === "profile" && (
+          <section className="page">
+            <div className="page-heading">
+              <span className="eyebrow">YOUR ACCOUNT</span>
+              <h1>My Profile</h1>
+              <p>Manage your study account and progress.</p>
+            </div>
+
+            <div className="profile-card">
+              <div className="avatar">
+                {(user?.displayName || user?.email || "S").charAt(0).toUpperCase()}
+              </div>
+              <h2>{user?.displayName || "Student"}</h2>
+              <p>{user?.email}</p>
+              <span className="status-pill">Logged In</span>
+            </div>
+
+            <div className="stats-grid">
+              <div className="stat-card">
+                <span>Completed</span>
+                <h2>{completed.length}</h2>
+              </div>
+              <div className="stat-card">
+                <span>Bookmarks</span>
+                <h2>{bookmarks.length}</h2>
+              </div>
+            </div>
+
+            <div className="section-title">
+              <h2>Account Settings</h2>
+            </div>
+
+            <div className="settings-list">
+              <div className="setting-item">
+                <span>📧 Email</span>
+                <strong>{user?.email}</strong>
+              </div>
+              <div className="setting-item">
+                <span>🎯 Target Exam</span>
+                <strong>JEE Main + Advanced</strong>
+              </div>
+              <div className="setting-item">
+                <span>📚 Preparation</span>
+                <strong>Class 11 & 12</strong>
+              </div>
+            </div>
+
+            <button
+              className="danger-btn"
+              onClick={handleLogout}
+              disabled={logoutLoading}
+            >
+              {logoutLoading ? "Logging out..." : "Log Out"}
+            </button>
+          </section>
+        )}
+
+        <p
+          className="small"
+          style={{ textAlign: "center", marginTop: 35 }}
+        >
           ♛ THE STUDY HUB · Prepare Smart. Practice Hard. Achieve Excellence.
         </p>
       </main>
 
       <nav className="bottom-nav">
         {[
-          ["home","🏠","Home"],
-          ["study","📚","Study"],
-          ["practice","🎯","Practice"],
-          ["tests","📝","Tests"],
-          ["profile","👤","Profile"]
-        ].map(([page,icon,label]) => (
-          <button key={page} className={`nav-item ${active === page ? "active" : ""}`} onClick={() => goTo(page)}>
-            <span>{icon}</span>{label}
+          ["home", "⌂", "Home"],
+          ["study", "📚", "Study"],
+          ["practice", "✍️", "Practice"],
+          ["tests", "📝", "Tests"],
+          ["profile", "♙", "Profile"],
+        ].map(([page, icon, label]) => (
+          <button
+            key={page}
+            className={`nav-item ${active === page ? "active" : ""}`}
+            onClick={() => goTo(page)}
+          >
+            <span>{icon}</span>
+            <small>{label}</small>
           </button>
         ))}
       </nav>
