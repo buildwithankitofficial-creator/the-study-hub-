@@ -137,6 +137,33 @@ const handleAddMaterial = async () => {
     alert("Could not save material. Please try again.");
   }
 };
+  const handleTogglePublish = async (item) => {
+  try {
+    await updateDoc(
+      doc(db, "study_materials", item.id),
+      {
+        isPublished: !item.isPublished
+      }
+    );
+
+    setMaterials((previous) =>
+      previous.map((material) =>
+        material.id === item.id
+          ? { ...material, isPublished: !material.isPublished }
+          : material
+      )
+    );
+
+    alert(
+      item.isPublished
+        ? "Material unpublished!"
+        : "Material published successfully!"
+    );
+  } catch (error) {
+    console.error(error);
+    alert("Could not update material.");
+  }
+};
   const totalChapters = Object.values(chapters).reduce(
     (sum, item) => sum + item[11].length + item[12].length,
     0
@@ -459,6 +486,12 @@ const handleAddMaterial = async () => {
           <small>
             Status: {item.isPublished ? "Published" : "Unpublished"}
           </small>
+          <button
+  className="action"
+  onClick={() => handleTogglePublish(item)}
+>
+  {item.isPublished ? "Unpublish" : "Publish"}
+</button>
         </div>
       </div>
     ))
