@@ -346,6 +346,27 @@ const handleAddMaterial = async () => {
         )}
 
         {active === "study" && (
+      <div className="panel">
+  <div className="eyebrow">PUBLISHED RESOURCES</div>
+  <h2>Study Materials</h2>
+
+  {materials.filter((item) => item.isPublished).length === 0 ? (
+    <p className="muted">Abhi koi material published nahi hai.</p>
+  ) : (
+    materials
+      .filter((item) => item.isPublished)
+      .map((item) => (
+        <div className="chapter-row" key={item.id}>
+          <div>
+            <strong>{item.title}</strong>
+            <small>
+              {item.subject} · Class {item.class} · {item.chapter}
+            </small>
+          </div>
+        </div>
+      ))
+  )}
+</div>
           <>
             <div className="eyebrow">LEARN · REVISE · MASTER</div>
             <h1>Study Hub</h1>
