@@ -1,4 +1,7 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { onAuthStateChanged, signOut } from "firebase/auth";
+import { auth } from "./firebase";
+import Auth from "./Auth";
 
 const chapters = {
   Physics: {
@@ -22,6 +25,15 @@ const subjects = [
 ];
 
 function App() {
+  const [user, setUser] = useState(undefined);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+    });
+    return unsubscribe;
+  }, []);
+
   const [active, setActive] = useState("home");
   const [selectedClass, setSelectedClass] = useState(11);
   const [subject, setSubject] = useState("Physics");
@@ -31,6 +43,7 @@ function App() {
   const [completed, setCompleted] = useState([]);
   const [bookmarks, setBookmarks] = useState([]);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [logoutLoading, setLogoutLoading] = useState(false);
 
   const allChapters = chapters[subject][selectedClass];
   const filtered = allChapters.filter(item =>
@@ -59,12 +72,41 @@ function App() {
     setMenuOpen(false);
   };
 
+  const handleLogout = async () => {
+    try {
+      setLogoutLoading(true);
+      await signOut(auth);
+    } catch (error) {
+      alert("Logout failed. Please try again.");
+      setLogoutLoading(false);
+    }
+  };
+
   const totalChapters = Object.values(chapters).reduce(
     (sum, item) => sum + item[11].length + item[12].length,
     0
   );
 
   const progress = Math.round((completed.length / totalChapters) * 100);
+
+  if (user === undefined) {
+    return (
+      <div style={{
+        minHeight: "100vh",
+        display: "grid",
+        placeItems: "center",
+        background: "#080817",
+        color: "#f2c96d",
+        fontFamily: "Arial"
+      }}>
+        Loading THE STUDY HUB...
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <Auth />;
+  }
 
   return (
     <div className="app">
@@ -139,7 +181,10 @@ function App() {
       `}</style>
 
       <header className="topbar">
-        <div className="brand">♛ THE STUDY HUB<small>PREPARE SMART. ACHIEVE EXCELLENCE.</small></div>
+        <div className="brand">
+          ♛ THE STUDY HUB
+          <small>PREPARE SMART. ACHIEVE EXCELLENCE.</small>
+        </div>
         <div className="top-actions">
           <button className="icon-btn" onClick={() => goTo("profile")}>👤</button>
           <button className="icon-btn" onClick={() => setMenuOpen(!menuOpen)}>☰</button>
@@ -159,12 +204,11 @@ function App() {
       )}
 
       <main className="container">
-
         {active === "home" && (
           <>
             <section className="welcome">
               <div className="eyebrow">YOUR LEARNING COMMAND CENTER</div>
-              <h1>Welcome to <span className="gold">THE STUDY HUB</span></h1>
+              <h1>Welcome, <span className="gold">{user.displayName || "Student"}</span></h1>
               <p className="muted">Your journey towards JEE excellence starts here.</p>
               <button className="action" onClick={() => goTo("study")}>Explore Study Hub →</button>
             </section>
@@ -304,14 +348,26 @@ function App() {
             <h1>My Profile</h1>
             <div className="panel">
               <div className="profile-avatar">👤</div>
-              <h2>Student Profile</h2>
-              <p className="muted">Your learning journey at THE STUDY HUB.</p>
+              <h2>{user.displayName || "Student"}</h2>
+              <p className="muted">{user.email}</p>
+              <p className="small">Your learning journey at THE STUDY HUB.</p>
+
               <div className="stat-grid">
                 <div className="stat"><strong>{completed.length}</strong><span className="small">Completed</span></div>
                 <div className="stat"><strong>{bookmarks.length}</strong><span className="small">Saved</span></div>
                 <div className="stat"><strong>{progress}%</strong><span className="small">Progress</span></div>
               </div>
+
+              <button
+                className="action secondary"
+                style={{ marginTop: 22 }}
+                onClick={handleLogout}
+                disabled={logoutLoading}
+              >
+                {logoutLoading ? "Logging out..." : "Logout"}
+              </button>
             </div>
+
             <div className="section-head"><h2>Bookmarked Chapters</h2></div>
             <div className="chapter-list">
               {bookmarks.length === 0 ? (
@@ -323,26 +379,4 @@ function App() {
           </>
         )}
 
-        <p className="small" style={{textAlign:"center",marginTop:35}}>
-          ♛ THE STUDY HUB · Prepare Smart. Practice Hard. Achieve Excellence.
-        </p>
-      </main>
-
-      <nav className="bottom-nav">
-        {[
-          ["home","🏠","Home"],
-          ["study","📚","Study"],
-          ["practice","🎯","Practice"],
-          ["tests","📝","Tests"],
-          ["profile","👤","Profile"]
-        ].map(([page,icon,label]) => (
-          <button key={page} className={`nav-item ${active === page ? "active" : ""}`} onClick={() => goTo(page)}>
-            <span>{icon}</span>{label}
-          </button>
-        ))}
-      </nav>
-    </div>
-  );
-}
-
-export default App;
+        <p className="small" style={{
