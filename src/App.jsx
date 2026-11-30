@@ -169,6 +169,7 @@ const handleAddMaterial = async () => {
   const handleEditMaterial = async () => {
     const handleDeleteMaterial = async (item) => {
   const confirmDelete = window.confirm(
+    alert("Delete function is running!");
     `Are you sure you want to delete "${item.title}"?`
   );
 
