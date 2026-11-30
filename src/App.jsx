@@ -51,11 +51,34 @@ function App() {
 const [materialSubject, setMaterialSubject] = useState("Physics");
 const [materialClass, setMaterialClass] = useState("11");
 const [materialChapter, setMaterialChapter] = useState("");
+  const [materials, setMaterials] = useState([]);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, setUser);
     return unsubscribe;
   }, []);
+  useEffect(() => {
+  if (!isAdmin) return;
+
+  const loadMaterials = async () => {
+    try {
+      const snapshot = await getDocs(
+        collection(db, "study_materials")
+      );
+
+      const materialList = snapshot.docs.map((item) => ({
+        id: item.id,
+        ...item.data()
+      }));
+
+      setMaterials(materialList);
+    } catch (error) {
+      console.error("Error loading materials:", error);
+    }
+  };
+
+  loadMaterials();
+}, [isAdmin]);
 
   const goTo = (page) => {
     setActive(page);
@@ -418,6 +441,29 @@ const handleAddMaterial = async () => {
         New materials are saved as unpublished by default.
       </p>
     </div>
+    <div className="section-head">
+  <h2>Saved Materials ({materials.length})</h2>
+</div>
+
+<div className="chapter-list">
+  {materials.length === 0 ? (
+    <p className="muted">No materials found.</p>
+  ) : (
+    materials.map((item) => (
+      <div className="chapter-row" key={item.id}>
+        <div>
+          <strong>{item.title}</strong>
+          <small>
+            {item.subject} · Class {item.class} · {item.chapter}
+          </small>
+          <small>
+            Status: {item.isPublished ? "Published" : "Unpublished"}
+          </small>
+        </div>
+      </div>
+    ))
+  )}
+</div>
   </>
 )}
         {active === "practice" && (
