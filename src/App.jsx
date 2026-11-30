@@ -306,80 +306,122 @@ function App() {
           </>
         )}
         {active === "practice" && (
-          <section className="page">
-            <div className="page-heading">
-              <span className="eyebrow">PRACTICE ARENA</span>
-              <h1>Practice & Improve</h1>
-              <p>Sharpen your concepts with regular practice.</p>
-            </div>
+          <>
+            <div className="eyebrow">PRACTICE ARENA</div>
+            <h1>Practice & Improve</h1>
+            <p className="muted">
+              Sharpen your concepts with regular practice.
+            </p>
 
-            <div className="stats-grid">
-              <div className="stat-card">
-                <span>Questions Practiced</span>
-                <h2>{completed.length}</h2>
+            <div className="stat-grid">
+              <div className="stat">
+                <strong>{completed.length}</strong>
+                <span className="small">Completed</span>
               </div>
-              <div className="stat-card">
-                <span>Bookmarked</span>
-                <h2>{bookmarks.length}</h2>
+              <div className="stat">
+                <strong>{bookmarks.length}</strong>
+                <span className="small">Bookmarks</span>
+              </div>
+              <div className="stat">
+                <strong>{progress}%</strong>
+                <span className="small">Progress</span>
               </div>
             </div>
 
-            <div className="section-title">
-              <h2>Choose Subject</h2>
+            <div className="section-head">
+              <h2>Choose Class</h2>
             </div>
 
-            <div className="subject-grid">
-              {subjects.map((item) => (
+            <div className="nav-tabs">
+              {[11, 12].map((value) => (
                 <button
-                  key={item}
-                  className={`subject-card ${subject === item ? "selected" : ""}`}
-                  onClick={() => {
-                    setSubject(item);
-                    setChapter("");
-                  }}
+                  key={value}
+                  className={`pill ${selectedClass === value ? "active" : ""}`}
+                  onClick={() => setSelectedClass(value)}
                 >
-                  <span>{item === "Physics" ? "⚡" : item === "Chemistry" ? "🧪" : "📐"}</span>
-                  <strong>{item}</strong>
-                  <small>Practice questions</small>
+                  Class {value}
                 </button>
               ))}
             </div>
 
-            <div className="section-title">
-              <h2>Practice Chapters</h2>
+            <div className="section-head">
+              <h2>Choose Subject</h2>
             </div>
 
-            <div className="content-list">
-              {(chapters[subject] || []).map((item) => (
-                <div className="content-card" key={item}>
-                  <div>
-                    <strong>{item}</strong>
-                    <p className="small">{subject} · JEE Practice</p>
-                  </div>
-                  <button
-                    className="secondary-btn"
-                    onClick={() => {
-                      setChapter(item);
-                      setTab("practice");
-                    }}
-                  >
-                    Select
-                  </button>
-                </div>
+            <div className="grid">
+              {subjects.map((item) => (
+                <button
+                  key={item.name}
+                  className={`card subject-card ${subject === item.name ? "active" : ""}`}
+                  onClick={() => {
+                    setSubject(item.name);
+                    setChapter("");
+                  }}
+                >
+                  <span className="subject-icon">{item.icon}</span>
+                  <h3>{item.name}</h3>
+                  <p className="small">
+                    {chapters[item.name][selectedClass].length} Chapters
+                  </p>
+                </button>
               ))}
             </div>
 
+            <div className="section-head">
+              <h2>{subject} · Class {selectedClass}</h2>
+            </div>
+
+            <input
+              className="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search practice chapters..."
+            />
+
+            <div className="chapter-list">
+              {chapters[subject][selectedClass]
+                .filter((item) =>
+                  item.toLowerCase().includes(search.toLowerCase())
+                )
+                .map((item, index) => (
+                  <div className="chapter-row" key={item}>
+                    <div>
+                      <strong>{index + 1}. {item}</strong>
+                      <small>JEE Main + Advanced Practice</small>
+                    </div>
+                    <button
+                      className="action"
+                      onClick={() => {
+                        setChapter(item);
+                        setTab("practice");
+                      }}
+                    >
+                      Select
+                    </button>
+                  </div>
+                ))}
+            </div>
+
             {chapter && (
-              <div className="info-card">
-                <span className="eyebrow">SELECTED CHAPTER</span>
-                <h3>{chapter}</h3>
-                <p>Practice questions for this chapter will be available here.</p>
-                <p className="small">Sample interface — question bank integration is pending.</p>
+              <div className="panel chapter-detail">
+                <div className="eyebrow">SELECTED CHAPTER</div>
+                <h2>{chapter}</h2>
+                <p className="muted">
+                  Chapter-wise questions will appear here after question-bank integration.
+                </p>
+                <p className="small">
+                  Sample interface — actual questions are not added yet.
+                </p>
+                <button
+                  className="action secondary"
+                  onClick={() => setChapter("")}
+                >
+                  ← Back to chapters
+                </button>
               </div>
             )}
-          </section>
+          </>
         )}
-
         {active === "tests" && (
           <section className="page">
             <div className="page-heading">
