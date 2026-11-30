@@ -1,6 +1,16 @@
 import React, { useEffect, useState } from "react";
 import { onAuthStateChanged, signOut } from "firebase/auth";
-import { auth } from "./firebase";
+import { auth, db } from "./firebase";
+import {
+  collection,
+  addDoc,
+  getDocs,
+  updateDoc,
+  deleteDoc,
+  doc,
+  query,
+  where
+} from "firebase/firestore";
 import Auth from "./Auth";
 
 const chapters = {
@@ -26,6 +36,7 @@ const subjects = [
 
 function App() {
   const [user, setUser] = useState(undefined);
+  const isAdmin = user?.uid === "ydBpmfi7h7Oe6rSTdb1wZYPUqEq1";
   const [active, setActive] = useState("home");
   const [selectedClass, setSelectedClass] = useState(11);
   const [subject, setSubject] = useState("Physics");
@@ -36,6 +47,10 @@ function App() {
   const [bookmarks, setBookmarks] = useState([]);
   const [menuOpen, setMenuOpen] = useState(false);
   const [logoutLoading, setLogoutLoading] = useState(false);
+  const [materialTitle, setMaterialTitle] = useState("");
+const [materialSubject, setMaterialSubject] = useState("Physics");
+const [materialClass, setMaterialClass] = useState("11");
+const [materialChapter, setMaterialChapter] = useState("");
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, setUser);
@@ -65,15 +80,40 @@ function App() {
   };
 
   const handleLogout = async () => {
-    try {
-      setLogoutLoading(true);
-      await signOut(auth);
-    } catch (error) {
-      alert("Logout failed. Please try again.");
-      setLogoutLoading(false);
-    }
-  };
+  try {
+    setLogoutLoading(true);
+    await signOut(auth);
+  } catch (error) {
+    alert("Logout failed. Please try again.");
+    setLogoutLoading(false);
+  }
+};
 
+const handleAddMaterial = async () => {
+  if (!materialTitle.trim() || !materialChapter.trim()) {
+    alert("Please enter material title and chapter.");
+    return;
+  }
+
+  try {
+    await addDoc(collection(db, "study_materials"), {
+      title: materialTitle.trim(),
+      subject: materialSubject,
+      class: materialClass,
+      chapter: materialChapter.trim(),
+      isPublished: false,
+      createdAt: new Date()
+    });
+
+    alert("Material saved successfully!");
+
+    setMaterialTitle("");
+    setMaterialChapter("");
+  } catch (error) {
+    console.error(error);
+    alert("Could not save material. Please try again.");
+  }
+};
   const totalChapters = Object.values(chapters).reduce(
     (sum, item) => sum + item[11].length + item[12].length,
     0
@@ -180,10 +220,30 @@ function App() {
           ♛ THE STUDY HUB
           <small>PREPARE SMART. ACHIEVE EXCELLENCE.</small>
         </div>
-        <div className="top-actions">
-          <button className="icon-btn" onClick={() => goTo("profile")}>👤</button>
-          <button className="icon-btn" onClick={() => setMenuOpen(!menuOpen)}>☰</button>
-        </div>
+<div className="top-actions">
+  {isAdmin && (
+    <button
+      className="icon-btn"
+      onClick={() => goTo("admin")}
+    >
+      👑 Admin
+    </button>
+  )}
+
+  <button
+    className="icon-btn"
+    onClick={() => goTo("profile")}
+  >
+    👤
+  </button>
+
+  <button
+    className="icon-btn"
+    onClick={() => setMenuOpen(!menuOpen)}
+  >
+    ☰
+  </button>
+</div>
       </header>
 
       {menuOpen && (
@@ -305,6 +365,61 @@ function App() {
             )}
           </>
         )}
+        {active === "admin" && isAdmin && (
+  <>
+    <div className="eyebrow">OWNER CONTROL</div>
+    <h1>Admin Panel 👑</h1>
+    <p className="muted">Manage your Study Hub content.</p>
+
+    <div className="panel">
+      <h2>Add Study Material</h2>
+
+      <input
+        className="search"
+        placeholder="Material title"
+        value={materialTitle}
+        onChange={(e) => setMaterialTitle(e.target.value)}
+      />
+
+      <select
+        className="search"
+        value={materialSubject}
+        onChange={(e) => setMaterialSubject(e.target.value)}
+      >
+        <option>Physics</option>
+        <option>Chemistry</option>
+        <option>Mathematics</option>
+      </select>
+
+      <select
+        className="search"
+        value={materialClass}
+        onChange={(e) => setMaterialClass(e.target.value)}
+      >
+        <option value="11">Class 11</option>
+        <option value="12">Class 12</option>
+      </select>
+
+      <input
+        className="search"
+        placeholder="Chapter name"
+        value={materialChapter}
+        onChange={(e) => setMaterialChapter(e.target.value)}
+      />
+
+      <button
+        className="action"
+        onClick={handleAddMaterial}
+      >
+        Save Material
+      </button>
+
+      <p className="small">
+        New materials are saved as unpublished by default.
+      </p>
+    </div>
+  </>
+)}
         {active === "practice" && (
           <>
             <div className="eyebrow">PRACTICE ARENA</div>
