@@ -577,46 +577,45 @@ const handleAddMaterial = async () => {
   {materials.length === 0 ? (
     <p className="muted">No materials found.</p>
   ) : (
-    materials.map((item) => (
-      <div className="chapter-row" key={item.id}>
-        <div>
-          <strong>{item.title}</strong>
-          <small>
-            {item.subject} · Class {item.class} · {item.chapter}
-          </small>
-          <small>
-            Status: {item.isPublished ? "Published" : "Unpublished"}
-          </small>
-          <button
-  className="action"
-  onClick={() => handleTogglePublish(item)}
->
-<button
-  className="action"
-  onClick={() => {
-    setEditingMaterial(item);
-    setEditTitle(item.title);
-  }}
->
-  ✏️ Edit
-</button>
+materials.map((item) => (
+  <div className="chapter-row" key={item.id}>
+    <div>
+      <strong>{item.title}</strong>
 
-<button
-  className="action"
-  onClick={() => handleDeleteMaterial(item)}
->
-  🗑️ Delete
-</button>
+      <small>
+        {item.subject} · Class {item.class} · {item.chapter}
+      </small>
 
-<button
-  className="action"
-  onClick={() => handleTogglePublish(item)}
->
-  {item.isPublished ? "Unpublish" : "Publish"}
-</button>
-        </div>
-      </div>
-    ))
+      <small>
+        Status: {item.isPublished ? "Published" : "Unpublished"}
+      </small>
+
+      <button
+        className="action"
+        onClick={() => {
+          setEditingMaterial(item);
+          setEditTitle(item.title);
+        }}
+      >
+        ✏️ Edit
+      </button>
+
+      <button
+        className="action"
+        onClick={() => handleDeleteMaterial(item)}
+      >
+        🗑️ Delete
+      </button>
+
+      <button
+        className="action"
+        onClick={() => handleTogglePublish(item)}
+      >
+        {item.isPublished ? "Unpublish" : "Publish"}
+      </button>
+    </div>
+  </div>
+))
   )}
 </div>
   </>
