@@ -1,115 +1,14 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#090817" />
-  <title>♛ THE STUDY HUB</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #090817;
-      color: #fff;
-    }
-    header {
-      padding: 22px 6%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid #30234e;
-    }
-    .brand { color: #e8c66a; font-size: 21px; font-weight: bold; }
-    nav a { color: #ddd; text-decoration: none; margin-left: 18px; }
-    .hero {
-      padding: 75px 7% 55px;
-      text-align: center;
-      background: radial-gradient(ellipse at top, #38205e, #090817 70%);
-    }
-    .hero h1 { font-size: clamp(35px, 7vw, 65px); margin: 15px 0; }
-    .gold { color: #e8c66a; }
-    .hero p { color: #c6bfd5; line-height: 1.7; }
-    .btn {
-      display: inline-block;
-      margin: 18px 7px;
-      padding: 13px 22px;
-      border-radius: 10px;
-      background: #d9b85e;
-      color: #171126;
-      font-weight: bold;
-      text-decoration: none;
-    }
-    main { padding: 35px 6%; }
-    h2 { color: #e8c66a; }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 17px;
-    }
-    .card {
-      background: #151329;
-      border: 1px solid #382b58;
-      border-radius: 16px;
-      padding: 23px;
-    }
-    .card h3 { color: #e8c66a; }
-    .card p { color: #c6bfd5; line-height: 1.6; }
-    footer { text-align: center; padding: 28px; color: #aaa; }
-    @media(max-width:600px) {
-      header { flex-direction: column; gap: 15px; }
-      nav a { margin: 0 7px; font-size: 13px; }
-    }
-  </style>
-</head>
-<body>
-  <header>
-    <div class="brand">♛ THE STUDY HUB</div>
-    <nav>
-      <a href="#home">Home</a>
-      <a href="#study">Study</a>
-      <a href="#practice">Practice</a>
-      <a href="#tests">Tests</a>
-    </nav>
-  </header>
-
-  <section class="hero" id="home">
-    <div class="gold">YOUR JEE PREPARATION DESTINATION</div>
-    <h1>Prepare Smart.<br><span class="gold">Achieve Excellence.</span></h1>
-    <p>One platform for your JEE Main and JEE Advanced journey.</p>
-    <a class="btn" href="#study">Explore Study Hub</a>
-    <a class="btn" href="#practice">Start Practising</a>
-  </section>
-
-  <main>
-    <section id="study">
-      <h2>📚 Study Hub</h2>
-      <div class="grid">
-        <div class="card"><h3>⚛ Physics</h3><p>Class 11 & 12 · Notes · Formulas · Concepts</p></div>
-        <div class="card"><h3>🧪 Chemistry</h3><p>Class 11 & 12 · NCERT · Notes · Revision</p></div>
-        <div class="card"><h3>📐 Mathematics</h3><p>Class 11 & 12 · Concepts · Practice · Formulas</p></div>
-      </div>
-    </section>
-
-    <section id="practice">
-      <h2>🎯 Practice Arena</h2>
-      <div class="grid">
-        <div class="card"><h3>Previous Year Questions</h3><p>JEE Main and Advanced practice.</p></div>
-        <div class="card"><h3>Daily Practice</h3><p>Build consistency with regular practice.</p></div>
-        <div class="card"><h3>Question Bank</h3><p>Topic-wise questions and solutions.</p></div>
-      </div>
-    </section>
-
-    <section id="tests">
-      <h2>🏆 Mock Tests</h2>
-      <div class="grid">
-        <div class="card"><h3>JEE Main</h3><p>Full-length mock test section.</p></div>
-        <div class="card"><h3>JEE Advanced</h3><p>Advanced-level test preparation.</p></div>
-        <div class="card"><h3>Performance</h3><p>Track your preparation progress.</p></div>
-      </div>
-    </section>
-  </main>
-
-  <footer>♛ THE STUDY HUB · Prepare Smart. Practice Hard. Achieve Excellence.</footer>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#090817" />
+    <meta name="description" content="THE STUDY HUB - JEE Main and Advanced preparation platform." />
+    <title>♛ THE STUDY HUB</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
 </html>
